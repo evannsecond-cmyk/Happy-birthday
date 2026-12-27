@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy birthday, IELFEEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#120f29;--ink:#f1edfa;--mute:#aca5cc;--star:#ffd59e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--sky)}
+body{margin:0;background:var(--sky);color:var(--ink);font:300 1.2rem/1.65 Newsreader,Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;max-width:32rem;margin:0 auto;padding:0 1.5rem}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:44vh 0 9vh;box-sizing:border-box;text-align:center;text-shadow:0 0 12px var(--sky),0 0 4px var(--sky);opacity:.15;transition:opacity .9s}
+section.on{opacity:1}
+p{margin:0 0 1rem}
+h1{font-weight:300;font-style:italic;font-size:clamp(2.4rem,10vw,3.8rem);line-height:1.08;margin:0 0 1rem}
+h2{font-weight:300;font-style:italic;font-size:2.2rem;color:var(--star);margin:0 0 1rem}
+em{color:var(--star)}
+.hint{color:var(--mute);font-size:1rem}
+#bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:2px;background:var(--star);width:0}
+@media (prefers-reduced-motion:reduce){section{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="bar"></div>
+<main>
+<section>
+<h1>A coincidence worth being grateful for</h1>
+<p class="hint">For Eiffel. Scroll slowly, and touch the stars.</p>
+</section>
+<section>
+<p>Before anyone could say your name,<br>a star spent its whole life<br>making pieces of you.</p>
+<p>It never knew what they were for.<br><em>I wish it could see.</em></p>
+</section>
+<section>
+<p>Iron for your blood. Calcium for your bones.<br>Small, silent things,<br>wandering for billions of years,</p>
+<p>and somehow none of them got lost<br>on the way to becoming you.</p>
+</section>
+<section>
+<p>You could write down every letter of your DNA<br>and still miss the way you are you.</p>
+<p>Some things don't live in the parts.<br>They only appear <em>when the parts hold together</em>,<br>even on the days you feel you barely do.</p>
+</section>
+<section>
+<p>Then the universe did its strangest thing:<br>it began to feel.</p>
+<p>So if this year was heavy,<br>you don't have to make sense of all of it.<br>That you carried it here already matters to me.</p>
+</section>
+<section>
+<p>So many years, so many places,<br>so many ways for us to miss each other<br>by a minute, a street, a lifetime.</p>
+<p><em>We didn't.</em></p>
+</section>
+<section>
+<p>Time only walks forward.<br>I can't keep any moment,<br>and I can't ask for one back.</p>
+<p>So I'm saying this in the one I have:<br><em>I'm really glad I know you.</em></p>
+</section>
+<section>
+<h2>Happy birthday.</h2>
+<p>May this year be gentle with you.<br>May you still look up, and still be amazed.</p>
+<p>And when you feel small, remember:<br>the universe is very large,<br>and it only made one of you.</p>
+</section>
+</main>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),bar=document.getElementById('bar'),S=[...document.querySelectorAll('section')];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=1100,R=Math.random,TAU=Math.PI*2,C=['#ffd59e','#9dc1ff','#f1edfa','#ff9fb8'];
+let W,H,shapes,cur=-1,spin=0;
+const P=Array.from({length:N},(_,i)=>({x:R()*4-2,y:R()*4-2,z:R()*4-2,vx:0,vy:0,sx:0,sy:0,c:C[i%9==0?3:i%3],s:R()*1.6+.8}));
+const make=f=>Array.from({length:N},(_,i)=>f(i,i/N));
+function ball(r){const u=R()*2-1,a=R()*TAU,q=Math.sqrt(1-u*u)*r;return[q*Math.cos(a),u*r,q*Math.sin(a)]}
+function name(){
+ const o=document.createElement('canvas');o.width=500;o.height=140;const x=o.getContext('2d');
+ x.font='400 110px Newsreader, Georgia, serif';x.textAlign='center';x.textBaseline='middle';x.fillText('IELFEEL',250,70);
+ const d=x.getImageData(0,0,500,140).data,pts=[];
+ for(let j=0;j<140;j+=3)for(let i=0;i<500;i+=3)if(d[(j*500+i)*4+3]>128)pts.push([(i-250)/210,(j-70)/210,0]);
+ return make(i=>pts[(i*7919)%pts.length]);
+}
+function build(){
+ const nodes=Array.from({length:22},()=>ball(.95));
+ const links=nodes.flatMap((a,i)=>nodes.map((b,j)=>[a,b,i<j?Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]):9])).filter(l=>l[2]<.95);
+ shapes=[
+  make(()=>ball(.3+R()*1.5)),
+  make(i=>ball(i%3?.45*Math.cbrt(R()):.5+Math.pow(R(),3)*.7)),
+  make((i,t)=>{if(i%4==0)return ball(.2);const a=t*TAU*29,k=i%3*Math.PI/3,x=Math.cos(a),y=.34*Math.sin(a);return[x*Math.cos(k)-y*Math.sin(k),x*Math.sin(k)+y*Math.cos(k),.34*Math.sin(a)]}),
+  make((i,t)=>{const y=t*2.2-1.1,a=y*4.5+(i%2)*Math.PI;if(i%9==0){const m=R()*2-1;return[.5*m*Math.cos(y*4.5),y,.5*m*Math.sin(y*4.5)]}return[.5*Math.cos(a),y,.5*Math.sin(a)]}),
+  make(i=>{if(i<220)return nodes[i%22].map(v=>v+(R()-.5)*.08);const[a,b]=links[i%links.length],t=R();return a.map((v,k)=>v+(b[k]-v)*t)}),
+  make((i,t)=>{const a=t*TAU*13,s=i%2?1:-1;return[s*.35+.7*Math.cos(a),.7*Math.sin(a)*.8,s*.25*Math.sin(a)]}),
+  make(i=>{const h=i%2?1:-1,y=R()*2-1,r=.08+.75*Math.abs(y),a=R()*TAU;return[r*Math.cos(a)*(i%5?1:R()),y,r*Math.sin(a)*(i%5?1:R())]}),
+  make(i=>{const a=R()*TAU,k=(i%3?Math.sqrt(R()):1)/17,s=Math.sin(a);return[16*s*s*s*k,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*k,(R()-.5)*.25]}),
+  name()
+ ];
+}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function frame(t){
+ const max=document.documentElement.scrollHeight-H,mid=H*.6;
+ let i=0;S.forEach((s,k)=>{if(s.getBoundingClientRect().top<mid)i=k});
+ if(i!=cur){cur=i;spin=0;S.forEach((s,k)=>s.classList.toggle('on',k==i))}
+ bar.style.width=(max>0?scrollY/max*100:0)+'%';
+ const end=max-scrollY<H*.25, sh=shapes[end?8:i];
+ if(!still)spin+=.004;
+ const a=end?0:(i==6?Math.sin(spin*2)*.5:spin),ca=Math.cos(a),sa=Math.sin(a);
+ const beat=i==7&&!end&&!still?1+.05*Math.pow(Math.max(0,Math.sin(t/220)),6):1;
+ const sc=Math.min(W*.4,H*.21)*beat,cx=W/2,cy=H*.25;
+ g.clearRect(0,0,W,H);
+ const e=still?1:.05;
+ P.forEach((p,k)=>{
+  const q=sh[k];p.x+=(q[0]-p.x)*e;p.y+=(q[1]-p.y)*e;p.z+=(q[2]-p.z)*e;
+  p.vx*=.93;p.vy*=.93;p.sx+=p.vx-p.sx*.04;p.sy+=p.vy-p.sy*.04;
+  const x=p.x*ca+p.z*sa,z=p.z*ca-p.x*sa,f=3/(3-z*.7);
+  g.globalAlpha=Math.max(.2,Math.min(1,.65+z*.35));g.fillStyle=p.c;
+  g.fillRect(cx+x*sc*f+p.sx,cy+p.y*sc*f+p.sy,p.s*f,p.s*f);
+ });
+ requestAnimationFrame(frame);
+}
+addEventListener('pointerdown',e=>{if(still)return;for(const p of P){const dx=W/2+p.x*Math.min(W*.4,H*.21)-e.clientX,dy=H*.25+p.y*Math.min(W*.4,H*.21)-e.clientY,d=Math.hypot(dx,dy)+1;if(d<130){p.vx+=dx/d*(130-d)/12;p.vy+=dy/d*(130-d)/12}}});
+addEventListener('resize',size);
+document.fonts.load('400 40px Newsreader').catch(()=>{}).then(()=>{size();build();requestAnimationFrame(frame)});
+</script>
+</body>
+</html>
